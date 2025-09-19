@@ -93,7 +93,7 @@ impl ChartLine {
         };
     }
 
-    /// Replace a single 0 (or -) with the corresponding entry in chart_line
+    /// Replace the current input on this line with char
     pub fn insert_single(&mut self, input_type: &InputType, c: char) {
         match input_type {
             InputType::BtA => self.a = c,
@@ -228,31 +228,12 @@ impl Measure {
         })
     }
 
-    pub fn chart_iter_mut(&mut self) -> impl Iterator<Item = &mut ChartLine> {
-        self.lines.iter_mut().filter_map(|line| {
-            if let KshLine::Chart(x) = line {
-                Some(x)
-            } else {
-                None
-            }
-        })
-    }
-
-    pub fn chart_into_iter(self) -> impl Iterator<Item = ChartLine> {
-        self.lines.into_iter().filter_map(|line| {
-            if let KshLine::Chart(x) = line {
-                Some(x)
-            } else {
-                None
-            }
-        })
-    }
-
     pub fn chart_len(&self) -> usize {
         self.chart_iter().count()
     }
 
-    /// Insert a whole measure just for one input. Does not overwrite, only replaces empty inputs.
+    /// Insert a whole measure just for one input. Overwrites any input previously there.
+    /// If the measure lines are unequal amounts, will increase the measure lines to fit all the data.
     pub fn insert_single_input(
         &mut self,
         button: InputType,
